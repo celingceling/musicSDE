@@ -4,6 +4,7 @@ Step 1: synthetic check that the OU fit recovers known parameters.
 Step 2: load the three corpora.
 Step 3: fit one pooled line per genre.
 Step 4: fake random-walk twins, refit 1000 times per genre.
+Step 5: compare the real phi with the fake phi distributions.
 """
 import numpy as np
 
@@ -78,8 +79,32 @@ def fake_phi_distributions(corpora, n_repeats=1000):
     return fake_phis
 
 
+def compare(fits, fake_phis):
+    """Where does the real phi fall in each fake distribution?
+
+    For each fake case we report the fraction of fake phis that are LOWER than
+    the real phi. Lower phi means stronger pull, so a small fraction means the
+    real melodies pull harder than almost every fake set.
+    """
+    fractions = {}
+    print("\nComparison: fraction of fake phis lower than the real phi")
+    print("%-18s %-10s %-22s %-22s" % ("genre", "real phi", "vs free walk", "vs range-limited"))
+    for genre, fit in fits.items():
+        real_phi = fit["phi"]
+        fractions[genre] = {}
+        columns = []
+        for case in ["free", "limited"]:
+            phis = fake_phis[genre][case]
+            n_lower = np.sum(phis < real_phi)       # how many fakes pull harder
+            fractions[genre][case] = n_lower / len(phis)
+            columns.append("%.3f (%d of %d)" % (fractions[genre][case], n_lower, len(phis)))
+        print("%-18s %-10.4f %-22s %-22s" % (genre, real_phi, columns[0], columns[1]))
+    return fractions
+
+
 if __name__ == "__main__":
     synthetic_check()
     corpora = load_all()
     fits = fit_all(corpora)
     fake_phis = fake_phi_distributions(corpora)
+    fractions = compare(fits, fake_phis)
