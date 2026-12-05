@@ -5,7 +5,7 @@
 
 Dated log of work on the NERS 590 term project. Newest entry at the bottom.
 
-**Current status:** steps 1–4 of 7 done. Next: step 5 (compare real φ to the fake-twin distributions).
+**Current status:** all 7 steps done. Remaining: your discussion and conclusions in the README Results section.
 
 ## Plan (from the original spec)
 
@@ -13,9 +13,9 @@ Dated log of work on the NERS 590 term project. Newest entry at the bottom.
 2. [x] Data loading: Bach chorales (soprano), Essen folk songs, Weimar jazz solos; tonic → 0.
 3. [x] Fit one pooled line per genre → φ, θ, μ, σ.
 4. [x] Fake twins: free and range-limited random walks, 1000 repeats each, fixed seed.
-5. [ ] Compare: fraction of fake φ lower than the real φ, per genre and fake case.
-6. [ ] Error bars: resample whole melodies, 95% interval for θ (1000 resamples).
-7. [ ] Output: summary table (printed + CSV) and one histogram figure per genre (PNG).
+5. [x] Compare: fraction of fake φ lower than the real φ, per genre and fake case.
+6. [x] Error bars: resample whole melodies, 95% interval for θ (1000 resamples).
+7. [x] Output: summary table (printed + CSV) and one histogram figure per genre (PNG).
 
 ---
 
@@ -81,3 +81,39 @@ Dated log of work on the NERS 590 term project. Newest entry at the bottom.
 
 - Renamed the project folder from `NERS 590/project` to `NERS 590/musicSDE`. Moved the Claude session over to the new folder.
 - Started this log.
+
+## 2026-12-02: Step 5, compare real φ to the fake twins
+
+- Added `compare()` to `main.py`. For each genre and fake case it reports the fraction of the 1000 fake φs that are lower than the real φ, along with the raw count.
+- Full rerun: steps 1–4 reproduced exactly (same seed).
+
+| Genre | Real φ | Fraction lower: free walk | Fraction lower: range-limited |
+|---|---|---|---|
+| Bach chorales | 0.8715 | 0.000 (0 of 1000) | 0.000 (0 of 1000) |
+| Essen folk songs | 0.7955 | 0.000 (0 of 1000) | 0.000 (0 of 1000) |
+| Weimar jazz | 0.8693 | 0.000 (0 of 1000) | 0.000 (0 of 1000) |
+
+- Every fraction is at or below the 0.05 cutoff in the README's decision rule. With 1000 repeats the smallest fraction that can be resolved is 1/1000, so 0 means "below 0.001".
+
+## 2026-12-02: Results report
+
+- Created `report.md`: results tables for steps 1–5, each with a short interpretation. Steps 6–7 are placeholders.
+- From now on, update `report.md` alongside this log after each step.
+
+## 2026-12-04: Step 6, bootstrap error bars on θ
+
+- Added `bootstrap_theta()` to `main.py`: 1000 resamples of whole melodies (with replacement, fixed seed), refit, middle 95% of θ.
+- Smoke test on synthetic OU melodies (true θ = 0.2): interval 0.187–0.228, which contains the true value.
+
+| Genre | θ | 95% interval |
+|---|---|---|
+| Bach chorales | 0.1375 | 0.1279–0.1511 |
+| Essen folk songs | 0.2288 | 0.2240–0.2338 |
+| Weimar jazz | 0.1401 | 0.1323–0.1493 |
+
+## 2026-12-04: Step 7, summary table and figures
+
+- Added `summary_table()` (printed, and saved to `output/summary.csv`) and `plot_fake_phis()` (`output/phi_<genre>.png`, one per genre).
+- First version of the figures: the Essen and jazz histograms were almost invisible, because their distributions are so narrow that the white bar outlines covered the color. Switched to solid filled histograms and moved the legend below the plot.
+- Full run takes about 7.5 minutes. Steps 1–5 reproduced exactly.
+- README updated: status, usage, files, and the Results table. Discussion is left as a TODO for the user.

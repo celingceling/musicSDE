@@ -90,7 +90,7 @@ Steps:
 6. **Error bars.** Resample whole melodies 1000 times to get a 95% interval for theta.
 7. **Output.** Write a summary table (CSV) and one histogram figure per genre.
 
-**Status:** steps 1–4 are built and checked. Steps 5–7 are still to come.
+**Status:** all seven steps are built and checked.
 
 ### Data-handling choices
 
@@ -133,22 +133,39 @@ pip install -r requirements.txt
 python main.py
 ```
 
-For now, `main.py` runs steps 1–4. The first run is slow: about 38 minutes,
-mostly music21 parsing the Essen ABC files. Later runs took about 7 minutes in
-total, since music21 seems to reuse its parsed files.
+`main.py` runs all seven steps and writes its outputs to `output/`. The first run
+is slow: about 38 minutes, mostly music21 parsing the Essen ABC files. Later runs
+take about 7.5 minutes in total, since music21 seems to reuse its parsed files.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `main.py` | Runs the analysis: `synthetic_check()` (step 1), `load_all()` (step 2), `fit_all()` (step 3) and `fake_phi_distributions()` (step 4). |
+| `main.py` | Runs the analysis: `synthetic_check()` (step 1), `load_all()` (step 2), `fit_all()` (step 3), `fake_phi_distributions()` (step 4), `compare()` (step 5), `bootstrap_theta()` (step 6), and `summary_table()` and `plot_fake_phis()` (step 7). |
 | `fitting.py` | `fit_ou()`: pools consecutive pitch pairs and fits the line, returning phi, theta, mu and sigma. |
 | `simulation.py` | `simulate_ou()` and `simulate_ou_ensemble()` simulate OU melodies for the synthetic check. `step_sizes()`, `reflect()` and `fake_twins()` build the free and range-limited random-walk twins. |
 | `data_loading.py` | `load_bach()`, `load_essen()`, `load_weimar()`: each returns a list of numpy arrays of pitches relative to the tonic, and prints how many melodies were loaded and skipped. |
 | `requirements.txt` | Python packages: numpy, matplotlib, pandas, music21. |
 | `NERS_590_Project_Proposal-2.pdf` | The project proposal: background, hypotheses and planned method. |
 | `data/weimar/wjazzd.db` | Weimar Jazz Database. Not included; download it as described above. |
+| `output/summary.csv` | Step 7 summary table: one row per genre. Written by `main.py`. |
+| `output/phi_<genre>.png` | Step 7 figures: histograms of fake φ for both fake cases, with a line at the real φ. Written by `main.py`. |
+| `plans.md` | Dated progress log. |
+| `report.md` | Results of each step with a short interpretation. |
 
 ## Results
 
-_TODO: to be filled in after steps 3–7 are run._
+Summary table (`output/summary.csv`). The fractions are the share of 1000 fake φs
+lower than the real φ.
+
+| Genre | Melodies | φ | θ (95% interval) | μ (semitones) | σ | Fraction lower: free walk | Fraction lower: range-limited |
+|---|---|---|---|---|---|---|---|
+| Bach chorales | 368 | 0.8715 | 0.1375 (0.1279–0.1511) | +0.468 | 2.467 | 0.000 | 0.000 |
+| Essen folk songs | 8,460 | 0.7955 | 0.2288 (0.2240–0.2338) | +0.953 | 3.262 | 0.000 | 0.000 |
+| Weimar jazz | 456 | 0.8693 | 0.1401 (0.1323–0.1493) | −0.269 | 3.705 | 0.000 | 0.000 |
+
+Figures: `output/phi_bach_chorales.png`, `output/phi_essen_folk_songs.png`,
+`output/phi_weimar_jazz.png`. See `report.md` for each step's results and a
+short interpretation.
+
+_TODO: your discussion and conclusions._
